@@ -18,7 +18,7 @@ def Sha3(x):
 
 
 def _symbolize_hashes(ast, hashes):
-    if not isinstance(ast, claripy.ast.base.Base):
+    if not isinstance(ast, claripy.ast.Base):
         return ast
 
     # Replace SHA3 with a BVS
@@ -35,13 +35,14 @@ def _symbolize_hashes(ast, hashes):
 
     # Recursively apply to children
     args = [_symbolize_hashes(child, hashes) for child in ast.args]
-    return ast.swap_args(args)
+    # claripy >=9 removed BV.swap_args(); make_like(op, args) is the replacement.
+    return ast.make_like(ast.op, args)
 
 
 def _no_sha3_symbol(ast):
-    if not isinstance(ast, claripy.ast.base.Base):
+    if not isinstance(ast, claripy.ast.Base):
         return True
-    elif isinstance(ast, claripy.ast.base.BV):
+    elif isinstance(ast, claripy.ast.BV):
         try:
             return not ast.args[0].startswith("SHA3")
         except AttributeError:
@@ -51,7 +52,7 @@ def _no_sha3_symbol(ast):
 
 
 def _this_sha3_symbol(ast, symbol):
-    if not isinstance(ast, claripy.ast.base.Base):
+    if not isinstance(ast, claripy.ast.Base):
         return False
     if ast is symbol:
         return True
@@ -88,7 +89,7 @@ class Solver:
         return Solver(claripy_solver=self.solver.branch(), hashes=self.hashes.copy())
 
     def add(self, constraints, **kwargs):
-        if isinstance(constraints, claripy.ast.base.Base):
+        if isinstance(constraints, claripy.ast.Base):
             constraints = [constraints]
         logger.debug("Adding constraint: %r", constraints)
         assert _no_sha3_symbols(constraints)
@@ -193,6 +194,12 @@ class Solver:
         for in1, s1 in sorted(
             hashes.items(), key=lambda i: hash_depth[i[1]], reverse=True
         ):
+            if in1.length == 0:
+                # keccak of the empty input is a constant, and a 0-width BV
+                # cannot be compared against a value in claripy >=9 ("args'
+                # length must all be equal"), so add only the output constraint.
+                extra_constraints.append(s1 == eth_utils.crypto.keccak(b""))
+                continue
             # Next line can raise UnsatError. Handled in the caller if needed.
             sol1, = self.solver.eval(in1, 1, extra_constraints=extra_constraints)
             extra_constraints.append(in1 == sol1)
@@ -231,7 +238,7 @@ class Solver:
 
         def r(ast):
             for in_ in self.hashes:
-                ast = ast.replace(self.hashes[in_], new_hashes[in_])
+                ast = claripy.replace(ast, self.hashes[in_], new_hashes[in_])
             return ast
 
         return r

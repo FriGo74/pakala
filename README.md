@@ -1,8 +1,23 @@
 Pakala
 ======
 
+[![CI](https://github.com/FriGo74/pakala/actions/workflows/ci.yml/badge.svg)](https://github.com/FriGo74/pakala/actions/workflows/ci.yml)
 [![PyPI](https://badge.fury.io/py/pakala.svg)](https://pypi.python.org/pypi/pakala)
-[![Build States](https://circleci.com/gh/palkeo/pakala.svg?style=svg)](https://circleci.com/gh/palkeo/pakala)
+
+> **Community-maintained fork.** This is a fork of the original
+> [palkeo/pakala](https://github.com/palkeo/pakala), unmaintained since 2022.
+> This fork keeps the original **GPL-3.0** license and authorship intact and
+> revives it for current Python (3.8–3.13) and the current symbolic-execution
+> stack. The original pinned `claripy==8.19`, `web3==5.3`, `py-evm==0.3.0a12`
+> (uninstallable / broken on modern Python); this fork ports the code to:
+> - **web3 v6+** — the snake_case method rename (`toWei`→`to_wei`,
+>   `getCode`→`get_code`, …).
+> - **claripy 9+** — `BV.swap_args()`→`make_like()`, `ast.replace()`→
+>   `claripy.replace()`, `claripy.ast.base.*`→`claripy.ast.*`, plus a fix for
+>   symbolic `keccak` of empty input (0-width BV comparison).
+>
+> All 141 tests pass on Python 3.13/3.14. The scanner API/CLI are unchanged;
+> the fork remains open under GPL-3.0.
 
 <img align="right" src="https://www.palkeo.com/en/_images/pakala-mani-sona.svg.png">
 

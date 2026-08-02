@@ -1,0 +1,51 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pakala"
+version = "1.2.0"
+description = "An EVM symbolic execution tool and vulnerability scanner (community-maintained fork)."
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "GPL-3.0-only" }
+keywords = ["ethereum", "evm", "symbolic execution", "vulnerability", "scanner", "security"]
+authors = [{ name = "palkeo", email = "ethereum@palkeo.com" }]
+maintainers = [{ name = "FriGo74" }]
+dependencies = [
+    "claripy>=9.0",
+    "web3>=6.0",
+    "eth-utils>=2.0",
+    "coloredlogs>=10.0",
+    "py-evm>=0.7.0a1",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: GNU General Public License v3 (GPLv3)",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Security",
+]
+
+[project.optional-dependencies]
+test = ["pytest", "mock"]
+
+[project.scripts]
+pakala = "pakala.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/FriGo74/pakala"
+"Original project" = "https://github.com/palkeo/pakala"
+
+[tool.setuptools.packages.find]
+include = ["pakala*"]
+
+[tool.pytest.ini_options]
+testpaths = ["pakala"]
+python_files = ["test_*.py"]

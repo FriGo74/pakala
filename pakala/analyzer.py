@@ -42,17 +42,17 @@ class BaseAnalyzer(object):
 
     @property
     def hex_addr(self):
-        return self.web3.toChecksumAddress(
+        return self.web3.to_checksum_address(
             utils.number_to_address(utils.bvv_to_number(self.address))
         )
 
     def _read_storage_key(self, key):
-        return self.web3.toInt(self.web3.eth.getStorageAt(self.hex_addr, key))
+        return self.web3.to_int(self.web3.eth.get_storage_at(self.hex_addr, key))
 
     def _fill_actual_storage(self):
         try:
             storage_keys = [
-                self.web3.toInt(hexstr=k)
+                self.web3.to_int(hexstr=k)
                 for k in self.web3.parity.listStorageKeys(
                     self.hex_addr, MAX_STORAGE_KEYS, None, self.web3.eth.defaultBlock
                 )

@@ -21,8 +21,8 @@ class TestCheckState(unittest.TestCase):
         self.analyzer = Analyzer(
             address=self.env.address,
             caller=self.env.caller,
-            max_wei_to_send=Web3.toWei(10, "ether"),
-            min_wei_to_receive=Web3.toWei(1, "milliether"),
+            max_wei_to_send=Web3.to_wei(10, "ether"),
+            min_wei_to_receive=Web3.to_wei(1, "milliether"),
         )
 
     def check_state(self, state):
@@ -73,7 +73,7 @@ class TestCheckState(unittest.TestCase):
         self.assertFalse(self.check_state(self.state))
 
     def test_send_back_more(self):
-        self.state.calls.append(self.get_call(self.env.value + Web3.toWei(1, "ether")))
+        self.state.calls.append(self.get_call(self.env.value + Web3.to_wei(1, "ether")))
         self.assertTrue(self.check_state(self.state))
 
     def test_send_back_if_impossible_block(self):
@@ -81,7 +81,7 @@ class TestCheckState(unittest.TestCase):
             self.get_call(
                 claripy.If(
                     self.env.block_number > 100000000000,
-                    self.env.value + Web3.toWei(1, "ether"),
+                    self.env.value + Web3.to_wei(1, "ether"),
                     0,
                 )
             )
@@ -93,7 +93,7 @@ class TestCheckState(unittest.TestCase):
             self.get_call(
                 claripy.If(
                     self.env.block_number < 100000000000,
-                    self.env.value + Web3.toWei(1, "ether"),
+                    self.env.value + Web3.to_wei(1, "ether"),
                     0,
                 )
             )
@@ -110,12 +110,12 @@ class TestCheckState(unittest.TestCase):
         self.assertTrue(self.check_state(self.state))
 
     def test_send_back_fixed_amount(self):
-        self.state.calls.append(self.get_call(Web3.toWei(1, "ether")))
+        self.state.calls.append(self.get_call(Web3.to_wei(1, "ether")))
         self.assertTrue(self.check_state(self.state))
 
     def test_send_back_to_someone_else(self):
         self.state.calls.append(
-            self.get_call(Web3.toWei(1, "ether"), to=self.env.caller + 1)
+            self.get_call(Web3.to_wei(1, "ether"), to=self.env.caller + 1)
         )
         self.assertFalse(self.check_state(self.state))
 
@@ -157,7 +157,7 @@ class TestCheckState(unittest.TestCase):
 
         self.state.calls.append(
             self.get_call(
-                Web3.toWei(1, "ether") * self.state.storage_read[utils.bvv(0)]
+                Web3.to_wei(1, "ether") * self.state.storage_read[utils.bvv(0)]
             )
         )
         self.assertTrue(self.check_state(self.state))

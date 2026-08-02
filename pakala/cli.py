@@ -44,7 +44,7 @@ def ethWeiAmount(arg):
         raise argparse.ArgumentError(
             "The argument must be in the form '1 ether' for example."
         )
-    return Web3.toWei(float(m.group(1)), m.group(2))
+    return Web3.to_wei(float(m.group(1)), m.group(2))
 
 
 def addressOrStdin(s):
@@ -52,7 +52,7 @@ def addressOrStdin(s):
         return s
     if not re.match(r"^0x([0-9a-fA-F]){40}$", s):
         raise argparse.ArgumentError("Invalid address.")
-    return Web3.toChecksumAddress(s)
+    return Web3.to_checksum_address(s)
 
 
 parser = argparse.ArgumentParser(
@@ -182,17 +182,17 @@ def main():
         # Dummy address, dummy balance
         args.contract_addr = "0xDEADBEEF00000000000000000000000000000000"
         if not args.force_balance:
-            args.force_balance = Web3.toWei(1.337, "ether")
+            args.force_balance = Web3.to_wei(1.337, "ether")
     else:
-        code = w3.eth.getCode(args.contract_addr, block_identifier=args.block)
+        code = w3.eth.get_code(args.contract_addr, block_identifier=args.block)
 
-    balance = args.force_balance or w3.eth.getBalance(
+    balance = args.force_balance or w3.eth.get_balance(
         args.contract_addr, block_identifier=args.block
     )
 
     print(
         "Analyzing contract at %s with balance %f ether."
-        % (args.contract_addr, Web3.fromWei(balance, "ether"))
+        % (args.contract_addr, Web3.from_wei(balance, "ether"))
     )
 
     if balance < args.min_to_receive:

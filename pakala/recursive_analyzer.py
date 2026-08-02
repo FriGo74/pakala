@@ -50,7 +50,7 @@ def with_new_env(state):
 
     for read_k, read_v in state.storage_read.items():
         new_v = claripy.BVS("storage[%s]" % read_k, 256)
-        state.replace(lambda ast: ast.replace(read_v, new_v))
+        state.replace(lambda ast: claripy.replace(ast, read_v, new_v))
 
     assert state.solver.satisfiable()
     return state

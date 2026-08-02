@@ -76,8 +76,8 @@ class TestCheckStates(unittest.TestCase):
 
     def check_states(self, states, mock_storage=None):
         self.analyzer = RecursiveAnalyzer(
-            max_wei_to_send=Web3.toWei(10, "ether"),
-            min_wei_to_receive=Web3.toWei(1, "milliether"),
+            max_wei_to_send=Web3.to_wei(10, "ether"),
+            min_wei_to_receive=Web3.to_wei(1, "milliether"),
         )
         if mock_storage is not None:
             self.analyzer.actual_storage = mock_storage
@@ -250,7 +250,7 @@ class TestCheckStates(unittest.TestCase):
         state_send.calls.append(self.get_call(storage_0))
 
         # storage[0] is 0.5 ETH
-        storage = {0: Web3.toWei(0.5, "ether")}
+        storage = {0: Web3.to_wei(0.5, "ether")}
         self.assertTrue(self.check_states([state_send], mock_storage=storage))
 
         # storage[0] is 0 ETH
@@ -261,7 +261,7 @@ class TestCheckStates(unittest.TestCase):
         state_write = state.copy()
         state_write.storage_written = {utils.bvv(0): self.env.calldata.read(4, 32)}
         state_write.solver.add(self.env.calldata.read(0, 4) == 0x1337)
-        state_write.solver.add(self.env.calldata.read(4, 32) < Web3.toWei(1, "ether"))
+        state_write.solver.add(self.env.calldata.read(4, 32) < Web3.to_wei(1, "ether"))
 
         self.assertFalse(self.check_states([state_write], mock_storage=storage))
         self.assertTrue(

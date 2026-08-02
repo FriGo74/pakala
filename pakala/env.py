@@ -11,9 +11,9 @@ from pakala import memory
 ENV_VARS = (
     ("caller", None, None),
     ("origin", None, None),
-    ("value", None, Web3.toWei(10 ** 6, "ether")),
+    ("value", None, Web3.to_wei(10 ** 6, "ether")),
     ("address", None, None),
-    ("balance", None, Web3.toWei(10 ** 9, "ether")),
+    ("balance", None, Web3.to_wei(10 ** 9, "ether")),
     ("gas", None, None),
     ("block_timestamp", int(time.time()), int(time.time() + 86400 * 365)),
     ("block_number", 6000000, 10 ** 9),
@@ -93,9 +93,11 @@ def replace(old_env, new_env, var):
     """Replace all the references of old_env to references to new_env, in the
     claripy AST var."""
     for name, _, _ in ENV_VARS:
-        var = var.replace(getattr(old_env, name), getattr(new_env, name))
+        var = claripy.replace(var, getattr(old_env, name), getattr(new_env, name))
 
     for addr in old_env.calldata._mem.keys():
-        var = var.replace(old_env.calldata._mem[addr], new_env.calldata._mem[addr])
+        var = claripy.replace(
+            var, old_env.calldata._mem[addr], new_env.calldata._mem[addr]
+        )
 
     return var
